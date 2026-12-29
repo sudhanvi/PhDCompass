@@ -6,5 +6,6 @@ services:
     environment:
       DATABASE_URL: sqlite:///./phdcompass.db
       CORS_ORIGINS: http://localhost:3000
+      OPENALEX_MAILTO: ${OPENALEX_MAILTO:-}
     volumes:
       - ./backend:/app
