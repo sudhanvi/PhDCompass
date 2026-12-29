@@ -1,0 +1,10 @@
+services:
+  api:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: sqlite:///./phdcompass.db
+      CORS_ORIGINS: http://localhost:3000
+    volumes:
+      - ./backend:/app
