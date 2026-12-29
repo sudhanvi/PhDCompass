@@ -7,6 +7,8 @@ from app.database import Base, engine, get_db
 from app.config import settings
 from app.models import Professor, Opportunity, Evidence, RecruitmentStatus
 from app.schemas import ProfessorOut, OpportunityOut, EvidenceOut
+from app.discovery_schemas import OpenAlexSearchResponse
+from app.services.openalex import search_openalex_authors, OpenAlexError
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -16,20 +18,37 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="PhDCompass API",
     description="Global, evidence-first discovery of academic supervisors and research opportunities.",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[x.strip() for x in settings.cors_origins.split(",") if x.strip()],
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "service": "phdcompass-api"}
+    return {"status": "ok", "service": "phdcompass-api", "version": app.version}
+
+@app.get("/api/v1/discovery/openalex/authors", response_model=OpenAlexSearchResponse)
+async def discover_openalex_authors(
+    search: str = Query(min_length=2, max_length=120, description="Research topic, scholar name, or institution"),
+    per_page: int = Query(default=20, ge=1, le=25),
+    country_code: str | None = Query(default=None, min_length=2, max_length=2, pattern="^[A-Za-z]{2}$"),
+):
+    """Discover scholarly author profiles. This endpoint does not assert recruitment status."""
+    try:
+        return await search_openalex_authors(
+            search=search.strip(),
+            per_page=per_page,
+            country_code=country_code,
+            mailto=settings.openalex_mailto,
+        )
+    except OpenAlexError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 @app.get("/api/v1/professors", response_model=list[ProfessorOut])
 def list_professors(
