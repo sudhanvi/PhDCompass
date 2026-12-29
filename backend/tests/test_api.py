@@ -2,14 +2,16 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 def test_health():
-    response = TestClient(app).get("/health")
-    assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json()["status"] == "ok"
 
 def test_professor_endpoint_empty_by_default():
-    response = TestClient(app).get("/api/v1/professors")
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    with TestClient(app) as client:
+        response = client.get("/api/v1/professors")
+        assert response.status_code == 200
+        assert isinstance(response.json(), list)
 
 def test_openalex_discovery_endpoint(monkeypatch):
     async def fake_search_openalex_authors(search, per_page, country_code, mailto):
@@ -34,12 +36,14 @@ def test_openalex_discovery_endpoint(monkeypatch):
             "notice": "Researcher discovery only."
         }
     monkeypatch.setattr("app.main.search_openalex_authors", fake_search_openalex_authors)
-    response = TestClient(app).get("/api/v1/discovery/openalex/authors?search=machine%20learning&country_code=GB")
-    assert response.status_code == 200
-    body = response.json()
-    assert body["results"][0]["full_name"] == "Test Scholar"
-    assert body["results"][0]["recruitment_status"] == "unknown"
+    with TestClient(app) as client:
+        response = client.get("/api/v1/discovery/openalex/authors?search=machine%20learning&country_code=GB")
+        assert response.status_code == 200
+        body = response.json()
+        assert body["results"][0]["full_name"] == "Test Scholar"
+        assert body["results"][0]["recruitment_status"] == "unknown"
 
 def test_openalex_requires_search_term():
-    response = TestClient(app).get("/api/v1/discovery/openalex/authors?search=x")
-    assert response.status_code == 422
+    with TestClient(app) as client:
+        response = client.get("/api/v1/discovery/openalex/authors?search=x")
+        assert response.status_code == 422
