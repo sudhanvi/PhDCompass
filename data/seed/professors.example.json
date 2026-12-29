@@ -1,0 +1,15 @@
+[
+  {
+    "full_name": "Example Researcher (synthetic record)",
+    "title": "Professor",
+    "institution": "Example University",
+    "country": "Example Country",
+    "research_areas": [
+      "Natural Language Processing",
+      "Responsible AI"
+    ],
+    "recruitment_status": "unknown",
+    "funding_type": "unknown",
+    "sources": []
+  }
+]
