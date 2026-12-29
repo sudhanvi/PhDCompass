@@ -2,21 +2,23 @@
 
 **A global, evidence-first discovery platform for academic supervisors and research opportunities.**
 
-PhDCompass helps PhD applicants, prospective supervisors, research assistants, and researchers discover academic people and opportunities using traceable public evidence.
+PhDCompass helps researchers discover scholars and institutions, explore research fit, and investigate potential PhD opportunities using traceable public evidence.
 
 ## Core principles
-- Recruitment status is evidence-backed, never inferred from publication activity alone.
-- `unknown` is a valid status; it is not the same as `not_currently_recruiting`.
-- Every claim stores its source URL, observation date, and verification state.
-- Public professional information only; respect source terms, robots policies, and rate limits.
+- Researcher discovery and recruitment verification are separate workflows.
+- An OpenAlex author is not automatically a professor or PhD supervisor.
+- Recruitment status defaults to `unknown`; it is not the same as `not_currently_recruiting`.
+- Every recruitment claim must have a source URL, observation date, and verification state.
 - Expired opportunities remain auditable but are not presented as active.
+- Public professional information only; respect source terms, robots policies, licences, and rate limits.
 
-## MVP scope
-- Professor, institution, opportunity, and evidence records.
-- Search/filter API for people and opportunities.
-- Recruitment status taxonomy and evidence confidence.
-- Searchable web interface.
-- Seed dataset containing only clearly-labelled synthetic examples.
+## Current MVP
+- FastAPI backend with SQLAlchemy data models.
+- OpenAlex author discovery endpoint (live upstream search).
+- Researcher and institution metadata including ORCID, topics, publication/citation counts, and last-known affiliations.
+- Local curated professor and opportunity search endpoints.
+- Next.js UI with global discovery and curated database modes.
+- Evidence and data policies, Docker, and GitHub Actions CI.
 
 ## Quick start
 
@@ -36,7 +38,12 @@ NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 ```
 Web app: http://localhost:3000
 
-SQLite is used for frictionless local development. Set `DATABASE_URL` to PostgreSQL for deployment.
+Optional: set `OPENALEX_MAILTO` in your environment to use a monitored contact address for OpenAlex API requests.
+
+## OpenAlex discovery
+`GET /api/v1/discovery/openalex/authors?search=natural%20language%20processing&per_page=20&country_code=GB`
+
+See [OpenAlex integration notes](docs/OPENALEX_INTEGRATION.md).
 
 ## Recruitment status
 - `actively_recruiting`: a current official source explicitly advertises recruitment.
@@ -45,20 +52,14 @@ SQLite is used for frictionless local development. Set `DATABASE_URL` to Postgre
 - `not_currently_recruiting`: an explicit current statement from an authoritative source.
 - `unknown`: insufficient or stale evidence.
 
-Do not change `unknown` to `actively_recruiting` based only on recent papers, grants, or an active lab.
-
-## Confidence
-Confidence describes evidence quality, not the probability that a professor will accept a particular applicant:
-- `high`: current official university/lab announcement explicitly confirms the claim.
-- `medium`: credible official source, but scope or recency is incomplete.
-- `low`: indirect or stale evidence; display as needing review.
+Never infer recruitment from publications, grants, lab size, or general research activity.
 
 ## Repository layout
 ```text
-backend/       FastAPI API, SQLAlchemy models, schemas
+backend/       FastAPI API, SQLAlchemy models, schemas, OpenAlex adapter
 frontend/      Next.js search interface
 data/          JSON Schema and synthetic seed records
-docs/          architecture and data policy
+docs/          architecture, data policy, OpenAlex integration
 .github/       CI workflow
 ```
 
