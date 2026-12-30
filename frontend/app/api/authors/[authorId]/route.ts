@@ -65,11 +65,10 @@ export async function GET(
   }
 
   try {
-    const common = process.env.OPENALEX_MAILTO ? { mailto: process.env.OPENALEX_MAILTO } : {};
-    const author = await requestOpenAlex(`authors/${authorId}`, { select: AUTHOR_FIELDS, ...common }) as Author;
+    const author = await requestOpenAlex(`authors/${authorId}`, { select: AUTHOR_FIELDS }) as Author;
     const worksData = await requestOpenAlex("works", {
       filter: `author.id:${authorId}`, sort: "publication_date:desc",
-      "per-page": String(worksLimit), select: WORK_FIELDS, ...common,
+      "per-page": String(worksLimit), select: WORK_FIELDS,
     }) as { results?: Work[] };
     const works = worksData.results ?? [];
     return Response.json({
