@@ -14,7 +14,7 @@ type DiscoveredAuthor = {
   research_topics:{openalex_id:string|null;name:string|null;score:number|null}[];
   profile_url:string|null; recruitment_status:string; recruitment_note:string;
 };
-const API=process.env.NEXT_PUBLIC_API_URL??"http://localhost:8000";
+const API=process.env.NEXT_PUBLIC_API_URL??"";
 const labels:Record<string,string>={actively_recruiting:"Actively recruiting",welcomes_enquiries:"Welcomes enquiries",advertised_position:"Advertised position",not_currently_recruiting:"Not recruiting",unknown:"Status unknown"};
 
 export default function Home(){
@@ -54,6 +54,7 @@ export default function Home(){
     if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.detail??"OpenAlex discovery request failed.");}
     const data=await response.json();setAuthors(data.results??[]);setNotice(data.notice??"");
    }else{
+    if(!API)throw new Error("Curated records need NEXT_PUBLIC_API_URL to point to your deployed PhDCompass FastAPI service.");
     params.set("q",q.trim());if(country.trim())params.set("country",country.trim());if(status)params.set("status",status);
     const response=await fetch(`${API}/api/v1/professors?${params}`,{cache:"no-store"});
     if(!response.ok)throw new Error("The PhDCompass database search failed.");
