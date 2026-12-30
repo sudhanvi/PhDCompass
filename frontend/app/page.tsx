@@ -32,7 +32,7 @@ export default function Home(){
   if(!authorId)return;
   setSelectedProfileId(openalexId);setProfileLoading(true);setProfileError("");setProfile(null);
   try{
-   const response=await fetch(`${API}/api/v1/discovery/openalex/authors/${encodeURIComponent(authorId)}?works_limit=10`,{cache:"no-store"});
+   const response=await fetch(`/api/authors/${encodeURIComponent(authorId)}?works_limit=10`,{cache:"no-store"});
    if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.detail??"Could not load this researcher profile.");}
    setProfile(await response.json());
   }catch(e){setProfileError(e instanceof Error?e.message:"Could not load researcher profile.");}
@@ -50,7 +50,7 @@ export default function Home(){
      if(!/^[A-Za-z]{2}$/.test(country.trim()))throw new Error("For OpenAlex country filtering, enter a two-letter country code such as GB, US, IN or AU.");
      params.set("country_code",country.trim().toUpperCase());
     }
-    const response=await fetch(`${API}/api/v1/discovery/openalex/authors?${params}`,{cache:"no-store"});
+    const response=await fetch(`/api/authors?${params}`,{cache:"no-store"});
     if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.detail??"OpenAlex discovery request failed.");}
     const data=await response.json();setAuthors(data.results??[]);setNotice(data.notice??"");
    }else{
