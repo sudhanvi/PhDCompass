@@ -1,6 +1,7 @@
 from datetime import date, datetime, timezone
 import enum
-from sqlalchemy import String, Text, Date, DateTime, ForeignKey, Enum, Index
+from typing import Any
+from sqlalchemy import String, Text, Date, DateTime, ForeignKey, Enum, Index, JSON, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 
@@ -51,6 +52,26 @@ class Professor(Base):
     institution = relationship("Institution", back_populates="people")
     evidence = relationship("Evidence", back_populates="professor", cascade="all, delete-orphan")
 
+class Researcher(Base):
+    """Persisted OpenAlex researcher discovery records; not a claim of PhD supervision."""
+    __tablename__ = "researchers"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    openalex_id: Mapped[str] = mapped_column(String(80), unique=True, index=True)
+    full_name: Mapped[str] = mapped_column(String(250), index=True)
+    orcid: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    country_code: Mapped[str | None] = mapped_column(String(2), index=True, nullable=True)
+    institutions: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    research_topics: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    works_count: Mapped[int] = mapped_column(Integer, default=0)
+    cited_by_count: Mapped[int] = mapped_column(Integer, default=0)
+    profile_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    source: Mapped[str] = mapped_column(String(50), default="OpenAlex")
+    recruitment_status: Mapped[RecruitmentStatus] = mapped_column(
+        Enum(RecruitmentStatus), default=RecruitmentStatus.unknown, index=True
+    )
+    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
 class Opportunity(Base):
     __tablename__ = "opportunities"
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -78,5 +99,5 @@ class Evidence(Base):
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     valid_until: Mapped[date | None] = mapped_column(Date, nullable=True)
     verification_notes: Mapped[str] = mapped_column(Text, default="")
-    professor = relationship("Professor", back_populates="evidence")
+    professor = relationship("Evidence", back_populates="professor")
     opportunity = relationship("Opportunity", back_populates="evidence")
