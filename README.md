@@ -15,9 +15,10 @@ PhDCompass helps researchers discover scholars and institutions, explore researc
 ## Current MVP
 - FastAPI backend with SQLAlchemy data models.
 - OpenAlex author discovery and researcher profile endpoints, including recent indexed works.
+- Next.js server-side OpenAlex proxy for Vercel deployments; API credentials remain server-side.
 - Researcher and institution metadata including ORCID, topics, publication/citation counts, and last-known affiliations.
 - Local curated professor and opportunity search endpoints.
-- Next.js UI with global discovery and curated database modes.
+- Next.js UI with global discovery, recent-publication profiles, and curated database modes.
 - Evidence and data policies, Docker, and GitHub Actions CI.
 
 ## Quick start
@@ -38,12 +39,21 @@ NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 ```
 Web app: http://localhost:3000
 
-Optional: set `OPENALEX_MAILTO` in your environment to use a monitored contact address for OpenAlex API requests.
+## Deploy the frontend on Vercel
+- Set **Root Directory** to `frontend`.
+- Add `OPENALEX_API_KEY` as a server-side environment variable. Do not prefix it with `NEXT_PUBLIC_`.
+- Optionally add `OPENALEX_MAILTO` as a contact email.
+- Set `NEXT_PUBLIC_API_URL` to the deployed FastAPI base URL if you want the curated PhDCompass records mode to work. OpenAlex discovery and profiles are served by the Next.js API routes and do not require the FastAPI service.
 
 ## OpenAlex discovery
-`GET /api/v1/discovery/openalex/authors?search=natural%20language%20processing&per_page=20&country_code=GB`
+- Search: `GET /api/authors?search=natural%20language%20processing&per_page=20&country_code=GB`
+- Profile: `GET /api/authors/A1234567890?works_limit=10`
 
-Open a researcher profile with `GET /api/v1/discovery/openalex/authors/A1234567890?works_limit=10` (replace with the actual OpenAlex author ID). The profile returns up to 25 recent indexed works. See [OpenAlex integration notes](docs/OPENALEX_INTEGRATION.md).
+The Next.js routes proxy OpenAlex requests server-side. The FastAPI equivalents remain available:
+- `GET /api/v1/discovery/openalex/authors`
+- `GET /api/v1/discovery/openalex/authors/{author_id}`
+
+See [OpenAlex integration notes](docs/OPENALEX_INTEGRATION.md).
 
 ## Recruitment status
 - `actively_recruiting`: a current official source explicitly advertises recruitment.
@@ -57,7 +67,7 @@ Never infer recruitment from publications, grants, lab size, or general research
 ## Repository layout
 ```text
 backend/       FastAPI API, SQLAlchemy models, schemas, OpenAlex adapter
-frontend/      Next.js search interface
+frontend/      Next.js search interface and server-side API routes
 data/          JSON Schema and synthetic seed records
 docs/          architecture, data policy, OpenAlex integration
 .github/       CI workflow
