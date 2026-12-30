@@ -12,3 +12,14 @@ input,select{width:100%;padding:14px;border:1px solid var(--line);border-radius:
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;min-height:230px}.cardtop{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.pill{background:var(--mint);color:var(--green);padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700}.pill.gray{background:#f0f2f0;color:#68756e}.card h3{font:700 18px Manrope;margin:18px 0 5px}.inst{color:var(--muted);font-size:13px;line-height:1.6}.tags{display:flex;gap:7px;flex-wrap:wrap;margin:17px 0}.tag{background:#f5f7f5;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:11px;color:#526158}.foot{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:13px;margin-top:12px;line-height:1.5}.stats{display:flex;gap:20px;font-size:12px;color:var(--muted)}.stats b{color:var(--ink)}.links{display:flex;gap:14px;margin-top:13px;flex-wrap:wrap}.links a{color:var(--green);font-size:12px;font-weight:700}.notice,.empty{margin-top:24px;padding:16px 18px;border-radius:12px;background:#eef4f0;color:#40554a;font-size:13px;line-height:1.6}.empty{background:white;border:1px dashed var(--line);color:var(--muted)}.error{background:#fff0ee;color:#8b3026}
 @media(max-width:800px){.search{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr 1fr}.nav{margin-bottom:44px}}
 @media(max-width:520px){.shell{padding:20px 16px}.search,.grid{grid-template-columns:1fr}.search button{padding:14px}.modebar{flex-wrap:wrap}}
+
+
+.textbutton{border:0;background:transparent;color:#315f9b;padding:0;font:inherit;font-weight:650;cursor:pointer}
+.textbutton:disabled{opacity:.55;cursor:wait}
+.profilepanel{margin-top:16px;padding:14px;border:1px solid #e3e8ef;border-radius:12px;background:#fafbfd}
+.profilepanel h4{margin:0 0 6px;font-size:14px}
+.profilepanel p{font-size:12px;color:#64748b;margin:0 0 10px}
+.work{display:flex;flex-direction:column;gap:5px;padding:11px 0;border-top:1px solid #e7ebf0}
+.work strong{font-size:13px;line-height:1.4}
+.work span{font-size:11px;color:#64748b}
+.work .links{margin-top:2px}
