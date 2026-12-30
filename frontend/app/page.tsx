@@ -55,7 +55,6 @@ export default function Home(){
     if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.detail??"OpenAlex discovery request failed.");}
     const data=await response.json();setAuthors(data.results??[]);setNotice(data.notice??"");
    }else{
-    if(!API)throw new Error("Set NEXT_PUBLIC_API_URL to your deployed PhDCompass FastAPI service to search saved researchers.");
     params.set("q",q.trim());if(country.trim())params.set("country",country.trim().toUpperCase());
     const response=await fetch(`${API}/api/v1/researchers?${params}`,{cache:"no-store"});
     if(!response.ok)throw new Error("The saved researcher database search failed.");
