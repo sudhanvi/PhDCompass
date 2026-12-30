@@ -1,4 +1,4 @@
-import pytest
+import asyncio
 from fastapi.testclient import TestClient
 from app.main import app
 from app.services.openalex import normalize_author, normalize_work, get_openalex_author_profile
@@ -28,8 +28,7 @@ def test_normalize_work_extracts_publication_metadata():
     assert work["authors"] == ["Ada Researcher"]
 
 
-@pytest.mark.anyio
-async def test_author_profile_fetches_author_and_recent_works(monkeypatch):
+def test_author_profile_fetches_author_and_recent_works(monkeypatch):
     calls = []
     class FakeResponse:
         status_code = 200
@@ -46,7 +45,7 @@ async def test_author_profile_fetches_author_and_recent_works(monkeypatch):
                 return FakeResponse({"id":"https://openalex.org/A123","display_name":"Ada Researcher"})
             return FakeResponse({"results":[{"id":"https://openalex.org/W1","title":"Recent work","publication_year":2026,"publication_date":"2026-05-01","authorships":[]}]})
     monkeypatch.setattr("app.services.openalex.httpx.AsyncClient", FakeClient)
-    profile = await get_openalex_author_profile("A123", works_limit=5)
+    profile = asyncio.run(get_openalex_author_profile("A123", works_limit=5))
     assert profile["researcher"]["full_name"] == "Ada Researcher"
     assert profile["recent_works"][0]["title"] == "Recent work"
     assert profile["works_count_returned"] == 1
