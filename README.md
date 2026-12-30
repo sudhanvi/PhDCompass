@@ -14,7 +14,7 @@ PhDCompass helps researchers discover scholars and institutions, explore researc
 
 ## Current MVP
 - FastAPI backend with SQLAlchemy data models.
-- OpenAlex author discovery endpoint (live upstream search).
+- OpenAlex author discovery and researcher profile endpoints, including recent indexed works.
 - Researcher and institution metadata including ORCID, topics, publication/citation counts, and last-known affiliations.
 - Local curated professor and opportunity search endpoints.
 - Next.js UI with global discovery and curated database modes.
@@ -43,7 +43,7 @@ Optional: set `OPENALEX_MAILTO` in your environment to use a monitored contact a
 ## OpenAlex discovery
 `GET /api/v1/discovery/openalex/authors?search=natural%20language%20processing&per_page=20&country_code=GB`
 
-See [OpenAlex integration notes](docs/OPENALEX_INTEGRATION.md).
+Open a researcher profile with `GET /api/v1/discovery/openalex/authors/A1234567890?works_limit=10` (replace with the actual OpenAlex author ID). The profile returns up to 25 recent indexed works. See [OpenAlex integration notes](docs/OPENALEX_INTEGRATION.md).
 
 ## Recruitment status
 - `actively_recruiting`: a current official source explicitly advertises recruitment.
