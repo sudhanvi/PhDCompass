@@ -43,7 +43,7 @@ export async function GET(request: Request) {
   if (countryCode && !/^[A-Z]{2}$/.test(countryCode)) return Response.json({ detail: "Use a two-letter country code, such as GB, US, IN or AU." }, { status: 400 });
 
   // Prefer the FastAPI service: it fetches OpenAlex and persists every returned researcher.
-  const backend = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+  const backend = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || new URL(request.url).origin;
   if (backend) {
     try {
       const params = new URLSearchParams({ search, per_page: String(perPage) });
