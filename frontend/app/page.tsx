@@ -6,6 +6,7 @@ type LocalProfessor = {
   country:string; profile_url?:string|null; research_areas:string;
   recruitment_status:string; funding_type:string; last_verified_at?:string|null;
 };
+type ResearcherProfile = { researcher: DiscoveredAuthor; recent_works: {openalex_id:string|null;title:string;publication_year:number|null;publication_date:string|null;doi:string|null;work_type:string|null;cited_by_count:number;venue:string|null;landing_page_url:string|null;authors:string[]}[]; works_count_returned:number; source:string; notice:string; };
 type DiscoveredAuthor = {
   openalex_id:string|null; full_name:string; orcid:string|null;
   works_count:number; cited_by_count:number; country_code:string|null;
@@ -23,6 +24,20 @@ export default function Home(){
  const [q,setQ]=useState(""); const [country,setCountry]=useState("");
  const [status,setStatus]=useState(""); const [loading,setLoading]=useState(false);
  const [error,setError]=useState(""); const [notice,setNotice]=useState("");
+ const [profile,setProfile]=useState<ResearcherProfile|null>(null); const [profileLoading,setProfileLoading]=useState(false); const [profileError,setProfileError]=useState("");
+
+ async function loadProfile(openalexId:string|null){
+  if(!openalexId)return;
+  const authorId=openalexId.split("/").filter(Boolean).pop();
+  if(!authorId)return;
+  setProfileLoading(true);setProfileError("");setProfile(null);
+  try{
+   const response=await fetch(`${API}/api/v1/discovery/openalex/authors/${encodeURIComponent(authorId)}?works_limit=10`,{cache:"no-store"});
+   if(!response.ok){const body=await response.json().catch(()=>({}));throw new Error(body.detail??"Could not load this researcher profile.");}
+   setProfile(await response.json());
+  }catch(e){setProfileError(e instanceof Error?e.message:"Could not load researcher profile.");}
+  finally{setProfileLoading(false);}
+ }
 
  async function search(){
   if(q.trim().length<2){setError("Enter at least two characters to search.");return;}
@@ -75,7 +90,18 @@ export default function Home(){
      <div className="tags">{a.research_topics.slice(0,4).map(t=><span className="tag" key={t.openalex_id??t.name}>{t.name}</span>)}</div>
      <div className="stats"><span><b>{a.works_count.toLocaleString()}</b> works</span><span><b>{a.cited_by_count.toLocaleString()}</b> citations</span></div>
      <div className="foot">{a.recruitment_note}</div>
-     <div className="links">{a.profile_url&&<a href={a.profile_url} target="_blank" rel="noreferrer">OpenAlex profile ↗</a>}{a.orcid&&<a href={a.orcid} target="_blank" rel="noreferrer">ORCID ↗</a>}</div>
+     <div className="links"><button className="textbutton" onClick={()=>loadProfile(a.openalex_id)} disabled={profileLoading}>View research profile ↓</button>{a.profile_url&&<a href={a.profile_url} target="_blank" rel="noreferrer">OpenAlex ↗</a>}{a.orcid&&<a href={a.orcid} target="_blank" rel="noreferrer">ORCID ↗</a>}</div>
+     {profileLoading&&profile?.researcher.openalex_id===a.openalex_id&&<div className="profilepanel">Loading recent publications…</div>}
+     {profileError&&profile?.researcher.openalex_id===a.openalex_id&&<div className="profilepanel">{profileError}</div>}
+     {profile?.researcher.openalex_id===a.openalex_id&&<div className="profilepanel">
+      <h4>Recent research</h4><p>{profile.notice}</p>
+      {profile.recent_works.length===0&&<p>No recent indexed works were returned.</p>}
+      {profile.recent_works.map((work,j)=><div className="work" key={work.openalex_id??j}>
+       <strong>{work.title}</strong><span>{[work.publication_year,work.venue,work.work_type?.replaceAll("_"," ")].filter(Boolean).join(" · ")}</span>
+       {work.authors.length>0&&<span>{work.authors.join(", ")}</span>}
+       <div className="links">{work.doi&&<a href={work.doi} target="_blank" rel="noreferrer">DOI ↗</a>}{work.landing_page_url&&<a href={work.landing_page_url} target="_blank" rel="noreferrer">Read paper ↗</a>}</div>
+      </div>)}
+     </div>}
     </article>)}
     {mode==="database"&&items.map(x=><article className="card" key={x.id}>
      <div className="cardtop"><span className={`pill ${x.recruitment_status==="unknown"?"gray":""}`}>{labels[x.recruitment_status]??x.recruitment_status}</span></div>
