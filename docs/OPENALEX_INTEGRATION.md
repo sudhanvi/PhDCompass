@@ -1,25 +1,28 @@
-# OpenAlex researcher discovery
+# OpenAlex researcher discovery and profiles
 
-PhDCompass uses the OpenAlex Authors API as a discovery source for scholarly identities, affiliations, and research topics.
+PhDCompass uses the public OpenAlex API to discover scholarly author records and enrich selected researchers with a bounded list of recent works.
 
-## Endpoint
-`GET /api/v1/discovery/openalex/authors?search=machine%20learning&per_page=20&country_code=GB`
+## Search
+`GET /api/v1/discovery/openalex/authors?search=natural%20language%20processing&country_code=GB`
 
-Parameters:
-- `search` (required): name, institution, or research keyword; 2–120 characters.
-- `per_page` (optional): 1–25; defaults to 20.
-- `country_code` (optional): ISO 3166-1 alpha-2 country code.
+Parameters: `search` is required (2–120 characters); `per_page` is 1–25 (default 20); `country_code` is an optional two-letter code such as `GB`, `US`, `IN`, or `AU`.
 
-## Data returned
-OpenAlex author ID, display name, ORCID (when available), works count, citation count, last-known institutions, country code, and research topics.
+## Researcher profile
+`GET /api/v1/discovery/openalex/authors/A1234567890?works_limit=10`
 
-## Important limitations
-- An OpenAlex author is not necessarily a professor or eligible PhD supervisor.
-- Affiliation is the last-known affiliation supplied by OpenAlex and may be outdated.
-- Citation and publication counts are descriptive signals, not quality rankings.
-- OpenAlex does not establish whether a researcher is accepting students, has funding, or can supervise at a particular institution.
-- Recruitment status is therefore always returned as `unknown` by this connector.
-- Results are live discovery responses and are not automatically saved to the PhDCompass database.
+The ID must match the OpenAlex author identifier form `A[digits]`. The response contains the normalized researcher record and up to 25 recent indexed works, including available title, publication date/year, DOI, type, venue, landing page, citation count and a short author list.
 
-## API etiquette
-Use the OpenAlex API politely, keep result pages small, and configure `OPENALEX_MAILTO` with a monitored contact address for the polite pool. Review the current OpenAlex API documentation and terms before production deployment.
+## Interpretation and limitations
+- An OpenAlex author record is not proof of professorship, PhD-supervisor eligibility, or active recruitment.
+- Recruitment status remains `unknown` for OpenAlex-only records.
+- Publications, citations, topics and affiliations are research-discovery signals only; never convert them into a recruitment claim.
+- Recruitment must be verified separately using dated evidence from official university, lab, project or position pages.
+- Search and profile responses are not automatically persisted as curated records.
+- Profile enrichment is capped at 25 works per request to limit upstream load.
+
+## Configuration
+No API key is required for basic public API use. Set `OPENALEX_MAILTO` to an optional contact email for polite API identification.
+
+## Upstream API
+- https://docs.openalex.org/api-entities/authors
+- https://docs.openalex.org/api-entities/works
