@@ -44,9 +44,7 @@ class Professor(Base):
     profile_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     public_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     research_areas: Mapped[str] = mapped_column(Text, default="")
-    recruitment_status: Mapped[RecruitmentStatus] = mapped_column(
-        Enum(RecruitmentStatus), default=RecruitmentStatus.unknown, index=True
-    )
+    recruitment_status: Mapped[RecruitmentStatus] = mapped_column(Enum(RecruitmentStatus), default=RecruitmentStatus.unknown, index=True)
     funding_type: Mapped[FundingType] = mapped_column(Enum(FundingType), default=FundingType.unknown)
     last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     institution = relationship("Institution", back_populates="people")
@@ -66,9 +64,7 @@ class Researcher(Base):
     cited_by_count: Mapped[int] = mapped_column(Integer, default=0)
     profile_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     source: Mapped[str] = mapped_column(String(50), default="OpenAlex")
-    recruitment_status: Mapped[RecruitmentStatus] = mapped_column(
-        Enum(RecruitmentStatus), default=RecruitmentStatus.unknown, index=True
-    )
+    recruitment_status: Mapped[RecruitmentStatus] = mapped_column(Enum(RecruitmentStatus), default=RecruitmentStatus.unknown, index=True)
     first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
@@ -99,5 +95,5 @@ class Evidence(Base):
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     valid_until: Mapped[date | None] = mapped_column(Date, nullable=True)
     verification_notes: Mapped[str] = mapped_column(Text, default="")
-    professor = relationship("Evidence", back_populates="professor")
+    professor = relationship("Professor", back_populates="evidence")
     opportunity = relationship("Opportunity", back_populates="evidence")
