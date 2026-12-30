@@ -26,3 +26,14 @@ No API key is required for basic public API use. Set `OPENALEX_MAILTO` to an opt
 ## Upstream API
 - https://docs.openalex.org/api-entities/authors
 - https://docs.openalex.org/api-entities/works
+
+
+## Next.js / Vercel deployment
+
+The frontend also exposes server-side proxy routes:
+- `GET /api/authors?search=...`
+- `GET /api/authors/{author_id}?works_limit=10`
+
+These routes call OpenAlex from the server, so the browser never receives the API key. Configure `OPENALEX_API_KEY` in the frontend hosting environment (for example, Vercel). Do not use a `NEXT_PUBLIC_` prefix for this secret. `OPENALEX_MAILTO` is optional.
+
+The curated local database mode still uses the FastAPI backend. For a Vercel deployment, configure `NEXT_PUBLIC_API_URL` to the public base URL of that backend. If it is not configured, the frontend displays an explanatory error instead of attempting to call localhost from a visitor's browser.
