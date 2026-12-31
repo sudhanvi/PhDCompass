@@ -25,8 +25,9 @@ function normalizeAuthor(author: OpenAlexAuthor) {
 
 async function requestOpenAlex(path: string, params: Record<string, string>) {
   const apiKey = process.env.OPENALEX_API_KEY;
-  if (!apiKey) throw new Error("OPENALEX_API_KEY is not configured. Add your OpenAlex API key to the server environment.");
-  const query = new URLSearchParams({ ...params, api_key: apiKey });
+  // OpenAlex now permits the polite public API without a key; a key is optional.
+  const query = new URLSearchParams(params);
+  if (apiKey) query.set("api_key", apiKey);
   if (process.env.OPENALEX_MAILTO) query.set("mailto", process.env.OPENALEX_MAILTO);
   const response = await fetch(`${BASE}/${path}?${query.toString()}`, { headers: { "User-Agent": "PhDCompass/0.4 (academic researcher discovery)" }, signal: AbortSignal.timeout(12000), next: { revalidate: 3600 } });
   if (!response.ok) { if (response.status === 404) throw new Error("NOT_FOUND"); throw new Error(`OpenAlex request failed with status ${response.status}`); }
@@ -62,10 +63,10 @@ export async function GET(request: Request) {
     if (countryCode) params.filter = `last_known_institutions.country_code:${countryCode}`;
     const data = await requestOpenAlex("authors", params) as { results?: OpenAlexAuthor[]; meta?: { count?: number } };
     const authors = data.results ?? [];
-    return Response.json({ source: "OpenAlex", count: authors.length, total_count: data.meta?.count ?? null, results: authors.map(normalizeAuthor), notice: "Live OpenAlex discovery. Connect the PhDCompass backend to persist search results." });
+    return Response.json({ source: "OpenAlex", count: authors.length, total_count: data.meta?.count ?? null, results: authors.map(normalizeAuthor), notice: "Live OpenAlex discovery. Results are returned directly; saved copies require the database-backed FastAPI service." });
   } catch (error) {
     console.error("OpenAlex author search failed:", error);
     const message = error instanceof Error ? error.message : "";
-    return Response.json({ detail: message.includes("OPENALEX_API_KEY") ? message : "OpenAlex is temporarily unavailable. Please try again." }, { status: message.includes("OPENALEX_API_KEY") ? 503 : 502 });
+    return Response.json({ detail: "OpenAlex is temporarily unavailable. Please try again." }, { status: 502 });
   }
 }
